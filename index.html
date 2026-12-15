@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stroomstoring! Escape room elektriciteit</title>
+<meta name="claude:search" content="Een digitale escape room voor natuurkunde in de onderbouw over elektriciteit: stroomkring, geleiders en isolatoren, spanning, schakelingen en vermogen. De leerling ontsnapt uit een school zonder stroom door per kamer opgaven te maken, met hints, uitleg, stroommeters om af te lezen en stapsgewijze rekenopgaven. Oefentoets, quiz, educatieve game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#14181b;--wall:#21282c;--line:#38434a;--ink:#eef2ef;--dim:#a9b4b0;--green:#00a650;--glow:#ffd54a;--orange:#ff8a00;--red:#e3262f;--paper:#fbfaf6;--pink:#1b1f22;--mut:#5b646a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0 0 .4em;font-weight:700}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:48px;padding:10px 18px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.btn{background:var(--green);color:#fff}.btn:active{transform:translateY(1px)}
+.btn2{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.lbl{display:inline-block;background:var(--orange);color:#1b1f22;font-weight:700;font-size:14px;padding:2px 10px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:#0e1113;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:8px 16px;flex-wrap:wrap}
+header b{font-family:"Barlow Condensed";font-size:24px;letter-spacing:.3px}
+header b span{color:var(--green)}
+.slots{display:flex;gap:6px;margin-left:auto;align-items:center}
+.slot{width:34px;height:40px;border:2px solid var(--line);border-radius:6px;display:grid;place-items:center;font:700 24px "Barlow Condensed";color:var(--glow);background:#000}
+.meta{color:var(--dim);font-size:15px;display:flex;gap:14px}
+</style>
+<header>
+  <b>Stroom<span>storing!</span></b>
+  <div class="meta"><span id="tm">0:00</span><span id="st">★ 0</span></div>
+  <div class="slots" id="slots" aria-label="Gevonden cijfers van de code"></div>
+  <button id="np" style="min-height:40px;padding:6px 12px;font-size:14px;background:transparent;color:var(--dim);border:1px solid var(--line)">Nieuwe speler</button>
+</header>
+
+<style>
+main{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+.card{color-scheme:light;background:var(--paper);color:var(--pink);border-radius:18px;padding:22px;box-shadow:0 10px 30px #0007}
+.card h2{font-size:32px}
+.card p{margin:.4em 0 .8em}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.plan{width:100%;height:auto;display:block}
+.plan .rm{cursor:pointer}
+.plan .rm:focus{outline:none}
+.plan .rm:focus rect.r{stroke:var(--glow);stroke-width:4}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:center}
+.intro h1{font-size:clamp(40px,7vw,64px)}
+.intro h1 span{color:var(--green)}
+.story{color:var(--dim);font-size:18px}
+.story b{color:var(--ink)}
+@media(max-width:760px){.intro{grid-template-columns:minmax(0,1fr)}}
+.hub{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:760px){.hub{grid-template-columns:minmax(0,1fr)}}
+.rlist{display:grid;gap:10px}
+.rbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--wall);color:var(--ink);border:2px solid var(--line)}
+.rbtn[disabled]{opacity:.45;cursor:not-allowed}
+.rbtn.now{border-color:var(--green)}
+.rbtn small{color:var(--dim);font-weight:500;display:block}
+.rbtn .d{font:700 26px "Barlow Condensed";color:var(--glow)}
+.pend{background:#3a2a00;border:2px solid var(--orange);color:var(--ink)}
+</style>
+<main id="app"><p style="color:var(--dim)">De escape room wordt geladen…</p></main>
+
+<style>
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.dots{display:flex;gap:6px}
+.dots i{width:14px;height:14px;border-radius:50%;background:#d9d6cc;display:block}
+.dots i.s{background:var(--glow);box-shadow:0 0 0 2px #c99a00 inset}.dots i.o{background:#9bd3b3}.dots i.m{background:#e8a4a4}.dots i.c{background:var(--green)}
+.q{font-size:19px;font-weight:500;margin:6px 0 14px}
+.fig{background:#fff;border:1px solid #e4e0d4;border-radius:12px;padding:10px;margin:0 0 14px;text-align:center}
+.fig svg{max-width:460px;width:100%;height:auto}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;color:var(--pink);border:2px solid #d8d3c4;font-weight:500}
+.opt .k{flex:none;width:34px;height:34px;border-radius:8px;background:#efe9da;display:grid;place-items:center;font-weight:700}
+.opt.no{border-color:var(--red);background:#fdeceb;opacity:.75}
+.opt.yes{border-color:var(--green);background:#e5f6ec}
+.opt[disabled]{cursor:default}
+.gopts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gopts .opt{flex-direction:column}
+.gopts svg{width:100%;height:auto}
+.num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.num input{width:160px;font-size:22px;padding:10px 12px;border-radius:10px;border:2px solid #cfc9b8;background:#fff;color:var(--pink)}
+.num .u{font-size:20px;font-weight:600}
+.fb{margin-top:14px;border-radius:12px;padding:12px 14px;border-left:6px solid}
+.fb.h{background:#fff3e0;border-color:var(--orange)}
+.fb.ok{background:#e5f6ec;border-color:var(--green)}
+.fb.x{background:#fdeceb;border-color:var(--red)}
+.fb b{display:block;margin-bottom:2px}
+.next{margin-top:14px}
+</style>
+
+<style>
+.sort{display:grid;gap:12px}
+.pool,.bin{min-height:64px;border-radius:12px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.pool{background:#efe9da}
+.bins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bin{border:3px dashed #b9b19c;background:#fff;flex-direction:column;align-items:stretch;cursor:pointer;min-height:150px}
+.bin h4{margin:0 0 4px;font:700 20px "Barlow Condensed"}
+.bin .in{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;background:#fff;color:var(--pink);border:2px solid #c9c1ab;font-weight:600}
+.chip.sel{border-color:var(--orange);background:#fff3e0;box-shadow:0 0 0 3px #ffb35c}
+.chip.bad{border-color:var(--red);background:#fdeceb}
+.match{display:grid;gap:10px}
+.mrow{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;background:#fff;border:2px solid #e0dacb;border-radius:12px;padding:8px 12px}
+.mrow svg{width:120px;height:auto}
+.mrow select{font-size:17px;padding:10px;border-radius:10px;border:2px solid #cfc9b8;background:#fff;color:var(--pink);min-height:48px}
+.mrow.bad{border-color:var(--red)}.mrow.good{border-color:var(--green)}
+.steps{display:grid;gap:4px;font-size:18px}
+.stp{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #ece6d6}
+.stp .sec{color:var(--red);font-weight:700}
+.stp .done{font-weight:600}
+.stp .done::after{content:" ✓";color:var(--green)}
+.stp .opts{grid-template-columns:minmax(0,1fr)}
+@media(max-width:520px){.stp{grid-template-columns:minmax(0,1fr)}.mrow{grid-template-columns:minmax(0,1fr)}.gopts{grid-template-columns:minmax(0,1fr)}}
+.chk label{display:flex;gap:12px;align-items:flex-start;padding:8px 0;font-size:17px}
+.chk input{width:26px;height:26px;flex:none;accent-color:var(--green);margin-top:2px}
+.bar{height:16px;background:#e6e1d3;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--glow)}
+.res{display:grid;grid-template-columns:150px minmax(0,1fr) 60px;gap:10px;align-items:center;margin:8px 0}
+.big{font:700 clamp(44px,8vw,72px)/1 "Barlow Condensed";color:var(--green)}
+</style>
+<style>
+.endc{padding:18px 20px}
+.nm{display:grid;gap:4px;font-weight:600;font-size:15px}
+.nm input{font-size:18px;padding:8px 12px;border-radius:10px;border:2px solid #cfc9b8;width:230px;background:#fff;color:var(--pink)}
+.shot{background:#fff1dc;border:2px solid var(--orange);border-radius:12px;padding:10px 14px;margin:12px 0}
+.shot span{font-size:14px;color:var(--mut)}
+.sum{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-bottom:10px}
+.sum .big{font-size:40px}
+.ldg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+@media(max-width:700px){.ldg{grid-template-columns:minmax(0,1fr)}}
+.ldb h4{margin:4px 0;font:700 19px "Barlow Condensed"}
+.ldr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;border-left:5px solid;padding:3px 0 3px 8px;margin:4px 0;font-size:14px;line-height:1.3}
+.pl{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.opd{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.sh{font:700 22px "Barlow Condensed";margin:14px 0 4px}
+.leg{font-size:13px;color:var(--mut);margin:10px 0 4px}
+</style>
+<script>
+{
+/* ---------- tekenhulpjes ---------- */
+const C='#c62828';
+const w=(a,b,c,d)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`;
+const lamp=(x,y)=>`<circle cx="${x}" cy="${y}" r="11" fill="#fff"/><line x1="${x-7.8}" y1="${y-7.8}" x2="${x+7.8}" y2="${y+7.8}"/><line x1="${x-7.8}" y1="${y+7.8}" x2="${x+7.8}" y2="${y-7.8}"/>`;
+const bat=(x,y)=>`<line x1="${x-4}" y1="${y-14}" x2="${x-4}" y2="${y+14}" stroke-width="2.5"/><line x1="${x+4}" y1="${y-7}" x2="${x+4}" y2="${y+7}" stroke-width="6"/>`;
+const mtr=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="11" fill="#fff"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" fill="#1b1f22" stroke="none" font-weight="700">${c}</text>`;
+const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.5" fill="${C}"/>`;
+const sw=(a,y,b,open)=>`<circle cx="${a}" cy="${y}" r="2.5" fill="${C}"/><circle cx="${b}" cy="${y}" r="2.5" fill="${C}"/><line x1="${a}" y1="${y}" x2="${b}" y2="${open?y-13:y}"/>`;
+const tx=(x,y,s,a='middle',sz=13)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${sz}" fill="#1b1f22" stroke="none" font-family="Barlow,sans-serif" font-weight="600">${s}</text>`;
+const svg=(vb,body)=>`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img"><g stroke="${C}" stroke-width="2" fill="none" stroke-linecap="round">${body}</g></svg>`;
+
+const S2=svg('0 0 200 120',w(20,20,96,20)+bat(100,20)+w(104,20,180,20)+w(180,20,180,100)+w(180,100,141,100)+lamp(130,100)+w(119,100,81,100)+lamp(70,100)+w(59,100,20,100)+w(20,100,20,20));
+const P2=svg('0 0 200 120',w(40,20,96,20)+bat(100,20)+w(104,20,160,20)+w(40,20,40,100)+w(160,20,160,100)+w(40,60,89,60)+lamp(100,60)+w(111,60,160,60)+w(40,100,89,100)+lamp(100,100)+w(111,100,160,100)+dot(40,60)+dot(160,60));
+const S3=svg('0 0 200 120',w(20,20,96,20)+bat(100,20)+w(104,20,180,20)+w(180,20,180,100)+w(180,100,161,100)+lamp(150,100)+w(139,100,111,100)+lamp(100,100)+w(89,100,61,100)+lamp(50,100)+w(39,100,20,100)+w(20,100,20,20));
+const LS=svg('0 0 200 120',w(20,20,96,20)+bat(100,20)+w(104,20,180,20)+w(180,20,180,100)+w(180,100,141,100)+lamp(130,100)+w(119,100,80,100)+sw(80,100,50,1)+w(50,100,20,100)+w(20,100,20,20));
+const FIG_PAR=svg('0 -14 270 134',w(40,20,57,20)+mtr(68,20,'A')+w(79,20,96,20)+bat(100,20)+w(104,20,160,20)+w(40,20,40,100)+w(160,20,160,100)+w(40,60,89,60)+lamp(100,60)+w(111,60,160,60)+w(40,100,89,100)+lamp(100,100)+w(111,100,160,100)+dot(40,60)+dot(160,60)+tx(68,0,'? A')+tx(100,43,'A')+tx(100,83,'B')+tx(172,64,'lampje A: 0,25 A','start'));
+const FIG_SER=svg('0 -10 240 148',w(20,20,116,20)+bat(120,20)+w(124,20,220,20)+w(220,20,220,100)+w(220,100,191,100)+lamp(180,100)+w(169,100,151,100)+mtr(140,100,'A')+w(129,100,111,100)+lamp(100,100)+w(89,100,56,100)+lamp(45,100)+w(34,100,20,100)+w(20,100,20,71)+mtr(20,60,'A')+w(20,49,20,20)+tx(36,58,'meter 1: 0,20 A','start')+tx(140,130,'meter 2: ?')+tx(45,82,'1')+tx(100,82,'2')+tx(180,82,'3'));
+const FIG_LOS=svg('0 0 240 150',w(30,15,116,15)+bat(120,15)+w(124,15,210,15)+w(30,15,30,70)+w(210,15,210,70)+w(30,70,109,70)+lamp(120,70)+w(131,70,210,70)+w(30,70,30,125)+w(30,125,109,125)+lamp(120,125)+w(131,125,210,125)+w(210,125,210,70)+dot(30,70)+dot(210,70)+tx(18,46,'1')+tx(222,46,'6')+tx(72,62,'2')+tx(170,62,'5')+tx(18,102,'3')+tx(222,102,'4')+tx(120,52,'A',undefined,14)+tx(120,108,'B',undefined,14));
+const FIG_MODEL=svg('0 0 200 120',w(40,20,52,20)+sw(52,20,78,20,0)+w(78,20,96,20)+bat(100,20)+w(104,20,160,20)+w(40,20,40,100)+w(160,20,160,100)+w(40,60,89,60)+lamp(100,60)+w(111,60,160,60)+w(40,100,89,100)+lamp(100,100)+w(111,100,160,100)+dot(40,60)+dot(160,60)+tx(65,40,'schakelaar',undefined,11)+tx(100,42,'+  −',undefined,11));
+const sym={
+ lamp:svg('0 0 80 40',w(0,20,29,20)+lamp(40,20)+w(51,20,80,20)),
+ bat:svg('0 0 80 40',w(0,20,36,20)+bat(40,20)+w(44,20,80,20)),
+ swo:svg('0 0 80 40',w(0,20,25,20)+sw(25,20,55,20,1)+w(55,20,80,20)),
+ V:svg('0 0 80 40',w(0,20,29,20)+mtr(40,20,'V')+w(51,20,80,20)),
+ A:svg('0 0 80 40',w(0,20,29,20)+mtr(40,20,'A')+w(51,20,80,20))
+};
+
+/* meter: kind A (bereiken 5 / 0,5 / 0,05) of V (30 / 15 / 3); r = index van rode stekker; f = stand wijzer 0..1 */
+function meter(kind,r,f){
+ const cx=112,cy=168,R=96,ang=v=>(-45+90*v)*Math.PI/180;
+ const P=(rad,v)=>[cx+rad*Math.sin(ang(v)),cy-rad*Math.cos(ang(v))];
+ let t='';
+ const scale=(rad,max,step,maj,labs,dir)=>{
+  for(let v=0;v<=max+1e-9;v+=step){
+   const m=Math.abs(v/maj-Math.round(v/maj))<1e-6, half=!m&&Math.abs((v/(maj/2))-Math.round(v/(maj/2)))<1e-6;
+   const L=m?12:half?8:5,[x1,y1]=P(rad,v/max),[x2,y2]=P(rad+dir*L,v/max);
+   t+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#222" stroke-width="${m?1.6:1}"/>`;
+  }
+  labs.forEach(v=>{const [x,y]=P(rad+dir*24,v/max);t+=`<text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" text-anchor="middle" font-size="13" fill="#222" font-weight="600">${String(v).replace('.',',')}</text>`});
+ };
+ if(kind==='A'){scale(R,5,0.1,1,[0,1,2,3,4,5],1)}
+ else{scale(R,15,1,5,[0,5,10,15],1);scale(R-20,3,0.2,1,[0,1,2,3],-1)}
+ const [nx,ny]=P(R+6,f);
+ const labs=kind==='A'?['5','0,5','0,05']:['30','15','3'];
+ const ys=[52,88,124];
+ let sock='';
+ labs.forEach((l,i)=>{sock+=`<text x="${244}" y="${ys[i]+5}" text-anchor="end" font-size="14" fill="#eee" font-weight="700">${l}</text><circle cx="266" cy="${ys[i]}" r="10" fill="#b71c1c"/><circle cx="266" cy="${ys[i]}" r="4" fill="#3a0000"/>`});
+ sock+=`<circle cx="266" cy="168" r="10" fill="#111" stroke="#666"/><circle cx="266" cy="168" r="4" fill="#000"/>`;
+ const y=ys[r];
+ const cab=`<path d="M266 ${y} C 300 ${y} 290 ${y+40} 330 ${y+46}" stroke="#d32f2f" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="266" cy="${y}" r="12" fill="#e53935" stroke="#7f0000" stroke-width="2"/><path d="M266 168 C 300 168 300 196 330 200" stroke="#222" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="266" cy="168" r="12" fill="#333"/>`;
+ return `<svg viewBox="0 0 330 214" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${kind==='A'?'stroommeter':'spanningsmeter'}" font-family="Barlow,sans-serif">
+ <rect x="4" y="6" width="300" height="200" rx="16" fill="#26292c"/>
+ <defs><clipPath id="cw${kind}${r}"><rect x="22" y="22" width="190" height="140" rx="6"/></clipPath></defs>
+ <rect x="22" y="22" width="190" height="140" rx="6" fill="#f6f2e4"/>
+ <g clip-path="url(#cw${kind}${r})">${t}
+ <text x="${cx}" y="${kind==='A'?138:158}" text-anchor="middle" font-size="${kind==='A'?30:20}" font-weight="700" fill="#222">${kind}</text>
+ <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#111" stroke-width="2.4"/></g>
+ ${sock}${cab}
+ <text x="22" y="192" font-size="13" fill="#bbb">${kind==='A'?'stroommeter · meetbereik in A':'spanningsmeter · boven 0–15, onder 0–3'}</text>
+ </svg>`;
+}
+
+/* ---------- vragen ---------- */
+const ROOMS=[
+{id:1,name:'De meterkast',par:'§4.1 Een stroomkring maken',digit:7,
+ story:'Met je zaklamp vind je de meterkast. Er is een draad losgeschoten en de meters geven vreemde waarden. Laat zien dat je snapt hoe een stroomkring werkt.',
+ qs:[
+ {id:'1a',type:'sort',tag:'§4.1 Geleiders en isolatoren',
+  q:'In de meterkast staat een bak met materialen. Welke kun je gebruiken om de losse draad weer te verbinden? Tik op een stof en daarna op het goede vak.',
+  bins:['geleider','isolator'],
+  items:[['koper',0],['plastic',1],['aluminium',0],['rubber',1],['staal',0],['glas',1],['koolstof (potloodstift)',0],['lucht',1]],
+  hint:'Alle metalen zijn geleiders. En één stof die géén metaal is, geleidt tóch: denk aan de proef met de potloodstift.',
+  uitleg:'Geleiders: koper, aluminium, staal (alle metalen) en koolstof. Isolatoren: plastic, rubber, glas en lucht.'},
+ {id:'1b',type:'mc',tag:'§4.1 Open en gesloten stroomkring',
+  q:'Je zet de hoofdschakelaar in de meterkast uit. De stroomkring is nu open. Wat gebeurt er met de lading in de snoeren?',
+  o:[['De lading verdwijnt uit de snoeren.',0,'Nee: de lading zit altijd in het metaal van de snoeren. Die blijft daar ook als de kring open is.'],
+     ['De lading blijft in de snoeren, maar beweegt niet meer.',1],
+     ['De lading stroomt terug naar de batterij.',0,'De lading gaat nergens naartoe: er is geen gesloten kring meer om rond te gaan.'],
+     ['De lading wordt opgebruikt door de lampen.',0,'Een lamp maakt geen lading op. Stroom is bewegende lading: het gaat om de beweging.']],
+  hint:'Stroom = bewegende lading. Wat verandert er als je de kring opent: de lading zelf, of de beweging?',
+  uitleg:'De lading blijft in de snoeren, maar de beweging stopt. Er loopt dus geen stroom meer en de lampen gaan uit.'},
+ {id:'1c',type:'mc',tag:'§4.1 Stroomsterkte is overal even groot',
+  q:'Je zet een stroommeter links van een lampje. Die wijst 0,30 A aan. Daarna zet je hem rechts van het lampje. Wat wijst hij nu aan?',
+  o:[['0 A',0,'Dan zou het lampje alle stroom opmaken. Een lampje maakt de stroom niet op.'],
+     ['minder dan 0,30 A',0,'Veel leerlingen denken dat het lampje stroom "gebruikt". Maar alle lading die het lampje ingaat, komt er ook weer uit.'],
+     ['precies 0,30 A',1],
+     ['meer dan 0,30 A',0,'In het lampje komt er geen lading bij.']],
+  hint:'In een kring zonder vertakkingen moet alle lading die het lampje ingaat, er ook weer uitkomen.',
+  uitleg:'Precies 0,30 A. In een stroomkring zonder vertakkingen is de stroomsterkte overal even groot. Het maakt niet uit waar je meet.'},
+ {id:'1d',type:'num',tag:'§4.1 Omrekenen van A naar mA',
+  q:'Door een lampje in de meterkast loopt een stroom van 0,045 A. Hoeveel milliampère is dat?',unit:'mA',a:45,
+  w:[[4.5,'Je hebt de komma maar 2 plaatsen verschoven. Van A naar mA is × 1000: drie plaatsen naar rechts.'],[450,'Je hebt de komma 4 plaatsen verschoven. × 1000 is precies 3 plaatsen.'],[0.000045,'Je hebt gedeeld door 1000. Van A naar mA wordt het getal juist groter: × 1000.']],
+  hint:'1 A = 1000 mA. Van A naar mA doe je × 1000: de komma schuift 3 plaatsen naar rechts.',
+  uitleg:'0,045 × 1000 = 45 mA.'},
+ {id:'1e',type:'num',tag:'§4.1 Stroommeter aflezen (meetbereik)',fig:()=>meter('A',1,0.84),
+  q:'Lees de stroommeter af. Kijk eerst naar het meetbereik: waar zit de rode stekker?',unit:'A',a:0.42,tol:0.006,
+  w:[[4.2,'Je hebt de schaal afgelezen, maar het meetbereik vergeten. De rode stekker zit bij 0,5: de hele schaal van 0 tot 5 is dan samen maar 0,5 A.'],[420,'Dat is het antwoord in mA. Gevraagd is het antwoord in ampère.'],[0.042,'Je hebt gerekend met meetbereik 0,05 A. Kijk nog eens waar de rode stekker zit.']],
+  hint:'De rode stekker zit bij 0,5. Dan betekent de 5 op de schaal: 0,5 A. Deel je aflezing dus door 10.',
+  uitleg:'De wijzer staat op 4,2. Meetbereik 0,5 A: de schaal 0–5 betekent 0–0,5 A. Dus 4,2 ÷ 10 = 0,42 A.'},
+ {id:'1f',type:'num',tag:'§4.1 Stroommeter aflezen en omrekenen naar mA',fig:()=>meter('A',2,0.36),
+  q:'Nog één meter. Lees hem af en geef je antwoord in milliampère.',unit:'mA',a:18,tol:0.3,
+  w:[[0.018,'Goed afgelezen, maar dat is in ampère. Reken nog om naar mA: × 1000.'],[1.8,'Je hebt het meetbereik vergeten. De rode stekker zit bij 0,05.'],[180,'Bijna: je hebt gerekend met meetbereik 0,5 A in plaats van 0,05 A.']],
+  hint:'Meetbereik 0,05 A: de 5 op de schaal betekent 0,05 A. Deel je aflezing door 100 en reken daarna om naar mA (× 1000).',
+  uitleg:'Aflezing: 1,8. Meetbereik 0,05 A, dus 1,8 ÷ 100 = 0,018 A. In mA: 0,018 × 1000 = 18 mA.'}
+ ]},
+{id:2,name:'Het batterijhok',par:'§4.2 Spanningsbronnen',digit:4,
+ story:'De noodverlichting werkt op batterijen en accu\'s. Die liggen in het batterijhok. Zoek uit welke spanning je nodig hebt en hoe je die meet.',
+ qs:[
+ {id:'2a',type:'mc',tag:'§4.2 Spanningsbronnen herkennen',
+  q:'In het batterijhok staan vier apparaten. Welke is géén spanningsbron?',
+  o:[['accu',0,'Een accu levert spanning: het is een spanningsbron.'],['zonnepaneel',0,'Een zonnepaneel levert spanning als er licht op valt.'],['elektromotor',1],['dynamo',0,'Een dynamo wekt spanning op als de magneet ronddraait.']],
+  hint:'Een spanningsbron lévert elektrische energie. Welk apparaat gebrúikt alleen energie?',
+  uitleg:'De elektromotor. Die gebruikt elektrische energie en zet die om in beweging. Accu, zonnepaneel en dynamo leveren energie: dat zijn spanningsbronnen.'},
+ {id:'2b',type:'mc',tag:'§4.2 Spanning: grootheid U, eenheid volt',
+  q:'Op de noodaccu staat: U = 12 V. Wat betekent de V?',
+  o:[['de grootheid spanning',0,'De grootheid is spanning, met de letter U. De V achter het getal is iets anders.'],['de eenheid volt',1],['het vermogen',0,'Vermogen druk je uit in watt (W). Dit gaat over spanning.'],['de spanningsmeter',0,'In een schema teken je een spanningsmeter als een rondje met een V. Maar hier staat de V achter een getal.']],
+  hint:'Achter een getal staat altijd een eenheid. Bij lengte is dat meter (m). En bij spanning?',
+  uitleg:'V is de eenheid volt. U is de letter van de grootheid spanning. U = 12 V betekent: de spanning is 12 volt.'},
+ {id:'2c',type:'mc',tag:'§4.2 Meetbereik kiezen',
+  q:'Je wilt de spanning van de noodaccu (12 V) meten. De spanningsmeter heeft drie aansluitingen: 3 V, 15 V en 30 V. Welke kies je?',
+  o:[['3 V',0,'12 V is meer dan 3 V. De wijzer slaat dan door en de meter kan kapotgaan.'],['15 V',1],['30 V',0,'Dat kan wel, maar dan lees je minder precies af. Er is een beter meetbereik.'],['Maakt niet uit',0,'Het maakt wel uit: te klein is gevaarlijk voor de meter, te groot is onnauwkeurig.']],
+  hint:'Kies het kleinste meetbereik dat nog gróter is dan de spanning die je verwacht.',
+  uitleg:'15 V: het kleinste meetbereik dat groter is dan 12 V. Dan lees je het preciest af en slaat de wijzer niet door.'},
+ {id:'2d',type:'num',tag:'§4.2 Spanningsmeter aflezen',fig:()=>meter('V',1,0.6),
+  q:'De accu blijkt niet meer helemaal vol te zijn. Welke spanning lees je af? Let op: deze meter heeft twee schalen.',unit:'V',a:9,tol:0.25,
+  w:[[1.8,'Je hebt de onderste schaal (0–3) gebruikt. De rode stekker zit bij 15, dus lees je de bovenste schaal (0–15) af.'],[18,'Je hebt gerekend met meetbereik 30 V. Kijk nog eens waar de rode stekker zit.']],
+  hint:'De rode stekker zit bij 15. Gebruik dan de schaal die tot 15 loopt.',
+  uitleg:'Meetbereik 15 V, dus de bovenste schaal (0–15). De wijzer staat op 9: de spanning is 9 V.'},
+ {id:'2e',type:'num',tag:'§4.2 Batterijen in serie',
+  q:'De noodlamp is een lampje van 6 V. Je hebt alleen batterijen van 1,5 V. Hoeveel batterijen moet je in serie zetten?',unit:'batterijen',a:4,
+  w:[[9,'6 × 1,5 = 9 V: dan is de spanning te hoog en brandt het lampje door. Reken uit hoe vaak 1,5 V in 6 V past.'],[1,'Met één batterij krijgt het lampje maar 1,5 V. Het brandt dan heel zwak.'],[3,'3 × 1,5 V = 4,5 V. Dat is nog te weinig.'],[5,'5 × 1,5 V = 7,5 V. Dat is te veel: het lampje kan doorbranden.']],
+  hint:'In serie tel je de spanningen op: 1,5 V + 1,5 V + … Hoe vaak heb je 1,5 V nodig om op 6 V te komen?',
+  uitleg:'6 V ÷ 1,5 V = 4. Vier batterijen in serie: 1,5 + 1,5 + 1,5 + 1,5 = 6 V.'},
+ {id:'2f',type:'mc',tag:'§4.2 Batterijen parallel',
+  q:'Je zet drie batterijen van 1,5 V parallel: alle pluspolen aan elkaar en alle minpolen aan elkaar. Wat klopt?',
+  o:[['De spanning is 4,5 V.',0,'Optellen doe je alleen bij serie. Bij parallel blijft de spanning gelijk.'],['De spanning is 1,5 V en de batterijen gaan langer mee.',1],['De spanning is 1,5 V en de batterijen zijn sneller leeg.',0,'De spanning klopt. Maar drie batterijen leveren samen de energie, dus ze gaan juist langer mee.'],['De spanning is 0,5 V.',0,'De spanning wordt niet verdeeld. Bij parallel blijft die gelijk aan de spanning van één batterij.']],
+  hint:'Bij serie tel je de spanningen op. Wat gebeurt er met de spanning bij parallel?',
+  uitleg:'Bij parallel blijft de spanning 1,5 V. Drie batterijen leveren samen de energie, dus ze gaan ongeveer drie keer zo lang mee.'}
+ ]},
+{id:3,name:'De schakelkamer',par:'§4.3 Schakelingen',digit:1,
+ story:'In het technieklokaal komen alle draden van de school samen. Op het bord hangen schakelschema\'s. Welke schakeling is welke?',
+ qs:[
+ {id:'3a',type:'match',tag:'§4.3 Schakelsymbolen herkennen',
+  q:'De deur van de schakelkamer heeft een slot met symbolen. Kies bij elk symbool de goede naam.',
+  m:[['lamp','lampje'],['bat','batterij'],['swo','schakelaar (open)'],['V','spanningsmeter'],['A','stroommeter']],
+  names:['batterij','lampje','motor','schakelaar (open)','spanningsmeter','stroommeter'],
+  hint:'Let op het verschil tussen de meters: de letter in het rondje is de eenheid die de meter meet. A = ampère (stroomsterkte), V = volt (spanning).',
+  uitleg:'lampje: rondje met kruis · batterij: lange dunne streep (+) en korte dikke streep (−) · schakelaar: onderbroken lijn met een klepje · spanningsmeter: rondje met V · stroommeter: rondje met A.'},
+ {id:'3b',type:'mc',grid:1,tag:'§4.3 Serie of parallel herkennen',
+  q:'Op het bord hangen vier schema\'s. Welk schema is een parallelschakeling?',
+  o:[[S2,0,'Schema A is één kring zonder vertakkingen: een serieschakeling.'],[P2,1],[S3,0,'Schema C: drie lampjes achter elkaar in één kring. Dat is serie.'],[LS,0,'Schema D: één lampje met een schakelaar in één kring. Dat is serie.']],
+  hint:'Zoek een schakeling die zich vertakt, waar de stroom kan kiezen tussen twee wegen. Een stip laat zien waar een vertakking begint.',
+  uitleg:'Schema B vertakt zich: elk lampje vormt samen met de batterij een eigen stroomkring. Dat is een parallelschakeling.'},
+ {id:'3x',type:'check'},
+ {id:'3c',type:'mc',tag:'§4.3 Waarom lampen in huis parallel zitten',
+  q:'In de lerarenkamer gaat één lamp kapot. De andere lampen blijven gewoon branden. Wat zegt dat over de schakeling?',
+  o:[['Ze zitten in serie: er is één stroomkring.',0,'In een serieschakeling gaan álle lampen uit als er één kapotgaat.'],['Ze zitten parallel: elke lamp zit in een eigen stroomkring.',1],['Ze zitten parallel: dan is de stroomsterkte overal even groot.',0,'Parallel klopt, maar de reden niet. In een parallelschakeling is de stroomsterkte juist níet overal even groot.'],['Dat zegt niets over de schakeling.',0,'Het zegt wel iets. Wat gebeurt er in een serieschakeling als één lamp kapotgaat?']],
+  hint:'Wat gebeurt er in een serieschakeling als één lampje doorbrandt?',
+  uitleg:'Parallel. Elke lamp vormt met de spanningsbron een eigen stroomkring. Gaat er één kapot, dan blijven de andere kringen gesloten. Daarom zijn lampen en stopcontacten in huis parallel geschakeld.'},
+ {id:'3d',type:'num',tag:'§4.3 Stroomsterkte in een parallelschakeling',fig:()=>FIG_PAR,
+  q:'Twee gelijke lampjes zijn parallel geschakeld. Door lampje A loopt 0,25 A. Hoe groot is de stroomsterkte in de hoofdleiding, bij de stroommeter?',unit:'A',a:0.5,
+  w:[[0.25,'Dat is de stroom door één tak. In de hoofdleiding komt de stroom van beide takken samen.'],[0.125,'Je hebt gedeeld. Maar de hoofdleiding moet de stroom voor beide lampjes leveren.'],[500,'Dat is in mA. Gevraagd is het antwoord in ampère.']],
+  hint:'Waar de schakeling vertakt, splitst de stroom zich. Bij gelijke lampjes gaat door elke tak evenveel stroom.',
+  uitleg:'Door lampje B gaat ook 0,25 A (de lampjes zijn gelijk). In de hoofdleiding: 0,25 + 0,25 = 0,50 A.'},
+ {id:'3e',type:'mc',tag:'§4.3 Stroomsterkte in een serieschakeling',fig:()=>FIG_SER,
+  q:'Drie lampjes zijn in serie geschakeld. Meter 1 wijst 0,20 A aan. Wat wijst meter 2 aan?',
+  o:[['0,60 A',0,'In serie tel je stroomsterktes niet op: er is maar één kring en dus één stroom.'],['0,20 A',1],['0,07 A',0,'De stroom wordt niet verdeeld over de lampjes. Alle lading gaat door elk lampje.'],['0 A',0,'Dan zouden de lampjes de stroom opmaken. Dat doen ze niet.']],
+  hint:'Een serieschakeling heeft geen vertakkingen. Kan de stroom ergens anders naartoe?',
+  uitleg:'0,20 A. In een serieschakeling is de stroomsterkte overal even groot, waar je ook meet.'},
+ {id:'3f',type:'mc',tag:'§4.3 Fout zoeken in een schakeling',fig:()=>FIG_LOS,
+  q:'In deze schakeling zit één snoer met een los contactpunt. Lampje A brandt, lampje B niet. In welk snoer kan de fout zitten?',
+  o:[['snoer 1 of 6',0,'Als 1 of 6 los zit, is de hoofdleiding onderbroken. Dan branden beide lampjes niet.'],['snoer 2 of 5',0,'Snoer 2 en 5 horen bij lampje A. Maar A brandt gewoon.'],['snoer 3 of 4',1],['het kan in elk snoer zitten',0,'Lampje A brandt nog. Dus de hoofdleiding en de snoeren van A zijn in orde.']],
+  hint:'Volg met je vinger de stroomkring van lampje B. Welke snoeren horen alléén bij B?',
+  uitleg:'Snoer 3 of 4: die horen alleen bij de kring van lampje B. Snoer 1 en 6 horen bij beide lampjes en 2 en 5 bij lampje A. En lampje A brandt nog.'}
+ ]},
+{id:4,name:'De generatorruimte',par:'§4.4 Vermogen en energie',digit:9,
+ story:'De noodgenerator in de kelder slaat aan. Maar hoeveel vermogen vragen alle apparaten? Reken het uit, stap voor stap.',
+ qs:[
+ {id:'4a',type:'mc',tag:'§4.4 Wat is vermogen?',
+  q:'In de generatorruimte staat een kachel van 2,4 kW. Wat geeft het vermogen aan?',
+  o:[['hoeveel energie de kachel in één uur verbruikt',0,'Niet per uur: het vermogen is de energie per seconde.'],['hoeveel energie de kachel in één seconde verbruikt',1],['hoeveel energie de kachel in totaal verbruikt',0,'Hoeveel energie de kachel in totaal verbruikt, hangt ook af van hoe lang hij aanstaat.'],['hoe hoog de spanning van de kachel is',0,'Spanning druk je uit in volt (V). Vermogen is iets anders.']],
+  hint:'Vermogen is "energie per …". Per welke tijd?',
+  uitleg:'Het vermogen geeft aan hoeveel elektrische energie een apparaat in één seconde verbruikt. Hoe groter het vermogen, hoe meer energie per seconde.'},
+ {id:'4b',type:'num',tag:'§4.4 Omrekenen van kW naar W',
+  q:'De kachel heeft een vermogen van 2,4 kW. Hoeveel watt is dat?',unit:'W',a:2400,
+  w:[[240,'Je hebt × 100 gedaan. 1 kW = 1000 W.'],[24000,'Je hebt × 10 000 gedaan. 1 kW = 1000 W: de komma schuift 3 plaatsen.'],[0.0024,'Je hebt gedeeld door 1000. Van kW naar W wordt het getal juist groter.']],
+  hint:'1 kW = 1000 W. Van kW naar W: × 1000.',
+  uitleg:'2,4 × 1000 = 2400 W.'},
+ {id:'4c',type:'steps',tag:'§4.4 Vermogen berekenen (eerst mA omrekenen)',
+  q:'De noodlamp boven de deur werkt op 12 V. De stroomsterkte is 450 mA. Bereken het vermogen van de noodlamp.',
+  ask:'vermogen = ?',
+  s:[{sec:'gegevens',l:'spanning =',unit:'V',a:12,hint:'Haal de spanning uit de opgave.',uitleg:'spanning = 12 V'},
+     {sec:'',l:'stroomsterkte =',unit:'A',a:0.45,w:[[450,'Dat is in mA. Voor de formule heb je ampère nodig: reken eerst om (÷ 1000).'],[4.5,'De komma moet 3 plaatsen naar links: 450 ÷ 1000.']],hint:'Reken 450 mA om naar ampère: ÷ 1000.',uitleg:'stroomsterkte = 450 mA = 0,45 A'},
+     {sec:'uitwerking',type:'mc',l:'Welke formule gebruik je?',o:[['vermogen = spanning × stroomsterkte',1],['vermogen = spanning ÷ stroomsterkte',0],['vermogen = spanning + stroomsterkte',0]],hint:'Grotere pakketjes energie (spanning) én meer bezorgers per seconde (stroomsterkte) geven allebei meer vermogen.',uitleg:'vermogen = spanning × stroomsterkte'},
+     {sec:'',l:'vermogen = 12 × 0,45 =',unit:'W',a:5.4,w:[[5400,'Je hebt met 450 gerekend in plaats van met 0,45 A.']],hint:'Reken 12 × 0,45 uit.',uitleg:'vermogen = 12 × 0,45 = 5,4 W'}]},
+ {id:'4d',type:'steps',tag:'§4.4 Vermogen berekenen en omrekenen naar kW',
+  q:'De lampen in de aula werken op 230 V. Als ze allemaal aan zijn, is de totale stroomsterkte 4,0 A. Bereken het vermogen van alle lampen samen, eerst in W en daarna in kW.',
+  ask:'vermogen = ? (in W en in kW)',
+  s:[{sec:'gegevens',l:'spanning =',unit:'V',a:230,hint:'Haal de spanning uit de opgave.',uitleg:'spanning = 230 V'},
+     {sec:'',l:'stroomsterkte =',unit:'A',a:4,hint:'Haal de stroomsterkte uit de opgave. Die staat al in ampère.',uitleg:'stroomsterkte = 4,0 A'},
+     {sec:'uitwerking',l:'vermogen = 230 × 4,0 =',unit:'W',a:920,w:[[57.5,'Je hebt gedeeld. Vermogen = spanning × stroomsterkte.'],[234,'Je hebt opgeteld. Vermogen = spanning × stroomsterkte.']],hint:'Reken 230 × 4 uit.',uitleg:'vermogen = 230 × 4,0 = 920 W'},
+     {sec:'',l:'in kilowatt: vermogen =',unit:'kW',a:0.92,w:[[920000,'Van W naar kW wordt het getal kleiner: ÷ 1000.'],[9.2,'De komma moet 3 plaatsen naar links: 920 ÷ 1000.'],[92,'De komma moet 3 plaatsen naar links: 920 ÷ 1000.']],hint:'Van W naar kW: ÷ 1000. De komma schuift 3 plaatsen naar links.',uitleg:'920 W ÷ 1000 = 0,92 kW'}]},
+ {id:'4e',type:'mc',tag:'§4.4 Groter vermogen, sneller leeg',
+  q:'Je mobiel heeft nog maar 5% batterij. Wanneer is het vermogen van je telefoon het grootst, zodat de batterij het snelst leeg is?',
+  o:[['op stand-by, met het scherm uit',0,'Dan zijn veel onderdelen uitgeschakeld. Het vermogen is juist heel klein.'],['bij een online game, met het scherm op de felste stand',1],['als je een app afsluit na gebruik',0,'Een app afsluiten maakt het vermogen juist kleiner.'],['het vermogen is altijd even groot',0,'Het vermogen van een telefoon verandert: het hangt af van welke onderdelen aan het werk zijn.']],
+  hint:'Het vermogen van een apparaat is de optelsom van alle onderdelen die aan het werk zijn.',
+  uitleg:'Bij een online game met een fel scherm werken het scherm, de processor en het internet allemaal hard. Het vermogen is dan het grootst, dus de batterij gaat het snelst leeg.'}
+ ]},
+{id:5,name:'De buitendeur',par:'Alle paragrafen door elkaar',digit:null,
+ story:'Je staat bij de buitendeur. Het slot stelt nog drie laatste vragen. Daarna mag je de code invoeren.',
+ qs:[
+ {id:'5a',type:'num',tag:'§4.4 Vermogen berekenen',
+  q:'Het elektronische slot van de buitendeur werkt op 5,0 V met een stroom van 300 mA. Bereken het vermogen van het slot.',unit:'W',a:1.5,
+  w:[[1500,'Je hebt met 300 mA gerekend. Reken eerst om: 300 mA = 0,30 A.'],[0.15,'Kijk nog eens naar het omrekenen: 300 mA = 0,30 A, niet 0,03 A.']],
+  hint:'Reken eerst 300 mA om naar ampère. Daarna: vermogen = spanning × stroomsterkte.',
+  uitleg:'300 mA = 0,30 A. vermogen = 5,0 × 0,30 = 1,5 W.'},
+ {id:'5b',type:'mc',tag:'§4.3 Waar zet je de schakelaar?',
+  q:'Twee lampen in de hal zijn parallel geschakeld. Je wilt ze met één schakelaar tegelijk aan- en uitzetten. Waar zet je de schakelaar?',
+  o:[['in de tak van één lamp',0,'Dan bedient de schakelaar alleen die ene lamp.'],['in de hoofdleiding, vóór de vertakking',1],['als derde tak, naast de lampen',0,'Dan gaat de stroom om de lampen heen als je de schakelaar dichtdoet. Dat is gevaarlijk (kortsluiting).'],['het maakt niet uit waar',0,'Het maakt wel uit: in een tak bedien je alleen die tak.']],
+  hint:'Een schakelaar zet je in serie met wat hij moet bedienen. Hier zijn dat beide lampen tegelijk.',
+  uitleg:'In de hoofdleiding, vóór de vertakking. Daar loopt de stroom voor beide lampen doorheen.'},
+ {id:'5c',type:'mc',tag:'§4.1 Gesloten stroomkring',
+  q:'Het snoer van de deurbel heeft binnenin twee koperen aders. Waarom twee?',
+  o:[['Eén ader is reserve, voor als de andere kapotgaat.',0,'Er is geen reserve-ader: beide aders zijn nodig.'],['De stroom moet heen én terug: zo is de stroomkring gesloten.',1],['Eén ader voor de spanning en één voor de stroomsterkte.',0,'Spanning en stroomsterkte lopen niet door aparte draden.'],['Met twee aders geleidt het snoer twee keer zo goed.',0,'Daar gaat het niet om. Zonder tweede ader is de kring niet gesloten.']],
+  hint:'Stroom loopt alleen in een gesloten kring: van de spanningsbron, door het apparaat en weer …?',
+  uitleg:'De lading gaat via de ene ader naar de bel en via de andere ader weer terug. Alleen dan is de stroomkring gesloten.'}
+ ]}
+];
+const DOORCODE='7419';
+const TK=[54,50,56,51];
+
+/* ---------- toestand ---------- */
+const KEY='stroomstoring-2mavo-v1';
+const fresh=()=>({name:'',t0:0,room:0,qi:0,res:{},done:[],check:'none',escaped:false,tEnd:0,view:'intro'});
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.t0)S=Object.assign(fresh(),s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const app=document.getElementById('app');
+let cur=null;
+
+const allQs=()=>ROOMS.flatMap(r=>r.qs.filter(q=>q.type!=='check'));
+const stars=()=>Object.values(S.res).filter(v=>v==='s').length;
+const fmt=n=>String(+n.toFixed(4)).replace('.',',');
+function parse(s){
+ s=String(s).trim().replace(/\s/g,'');
+ if(/^[1-9]\d{0,2}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+ s=s.replace(',','.');
+ const m=s.match(/^-?\d*\.?\d+/);return m?parseFloat(m[0]):NaN;
+}
+const eq=(x,a,t)=>Math.abs(x-a)<=(t??Math.max(1e-9,Math.abs(a)*1e-6));
+
+function header(){
+ const ds=[1,2,3,4].map(i=>{const r=ROOMS[i-1];const got=S.done.includes(i)&&(i!==3||S.check==='done');return `<div class="slot">${got?r.digit:''}</div>`}).join('');
+ document.getElementById('slots').innerHTML=ds;
+ document.getElementById('st').textContent='★ '+stars();
+}
+function tick(){
+ const e=S.t0?((S.escaped?S.tEnd:Date.now())-S.t0)/1000:0;
+ document.getElementById('tm').textContent=Math.floor(e/60)+':'+String(Math.floor(e%60)).padStart(2,'0');
+}
+setInterval(tick,1000);
+
+const roomDone=i=>S.done.includes(i);
+const unlocked=i=>i===1||roomDone(i-1)&&(i!==5||S.check==='done');
+
+/* ---------- plattegrond ---------- */
+function plan(){
+ const R=[[1,20,20,160,130],[2,190,20,190,130],[3,390,20,190,170],[4,20,160,250,160],[5,280,200,300,120]];
+ return `<svg class="plan" viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg" font-family="Barlow Condensed,sans-serif">
+ <rect x="10" y="10" width="580" height="320" rx="10" fill="#0c0f11" stroke="#38434a" stroke-width="3"/>
+ ${R.map(([i,x,y,ww,h])=>{const r=ROOMS[i-1],dn=roomDone(i)&&(i!==3||S.check==='done'),op=unlocked(i)&&!roomDone(i),lk=!unlocked(i);
+  const fill=dn?'#ffd54a':op?'#2e383d':'#1a1f22';const ink=dn?'#1b1f22':lk?'#5d686e':'#eef2ef';
+  return `<g class="rm" data-r="${i}" tabindex="${lk?-1:0}" role="button" aria-label="${r.name}">
+  <rect class="r" x="${x}" y="${y}" width="${ww}" height="${h}" rx="6" fill="${fill}" stroke="${op?'#00a650':'#38434a'}" stroke-width="${op?3:2}"/>
+  <text x="${x+14}" y="${y+30}" font-size="21" font-weight="700" fill="${ink}">${r.name}</text>
+  <text x="${x+14}" y="${y+50}" font-size="15" fill="${ink}" opacity=".8">${i<5?r.par.split(' ')[0]:'eindvragen + code'}</text>
+  ${dn&&r.digit!=null?`<text x="${x+ww-20}" y="${y+h-16}" text-anchor="end" font-size="54" font-weight="700" fill="#1b1f22">${r.digit}</text>`:''}
+  ${lk?`<g transform="translate(${x+ww-40} ${y+h-44})" fill="#5d686e"><rect x="0" y="12" width="24" height="18" rx="3"/><path d="M5 12v-4a7 7 0 0 1 14 0v4" fill="none" stroke="#5d686e" stroke-width="3"/></g>`:''}
+  ${op?`<circle cx="${x+ww-26}" cy="${y+h-26}" r="9" fill="#00a650"><animate attributeName="r" values="7;11;7" dur="1.6s" repeatCount="indefinite"/></circle>`:''}
+  </g>`}).join('')}
+ <rect x="395" y="318" width="70" height="12" fill="#00a650"/><text x="430" y="314" text-anchor="middle" font-size="13" fill="#00a650">UITGANG</text>
+ </svg>`;
+}
+function bindPlan(){
+ app.querySelectorAll('.rm').forEach(g=>{const i=+g.dataset.r;const go=()=>{if(unlocked(i)&&!roomDone(i))enter(i)};g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
+}
+
+/* ---------- schermen ---------- */
+function intro(){
+ const busy=S.t0&&!S.escaped;
+ app.innerHTML=`<div class="intro">
+ <div><span class="lbl">NaSk · H4 Elektriciteit · 2 mavo</span>
+ <h1>Stroom<span>storing!</span></h1>
+ <p class="story">Het is woensdagmiddag. Je bent nog even teruggelopen naar het NaSk-lokaal voor je oplader. Dan klinkt er een harde knal. <b>Alle lampen in Vellesan College gaan uit en de elektronische deuren vallen in het slot.</b></p>
+ <p class="story">Via de intercom hoor je de conciërge: <i>"Ik kan er niet bij! Je moet zelf de stroom weer aan de praat krijgen. In elke ruimte vind je één cijfer van de code van de buitendeur."</i></p>
+ <p class="story">Fout antwoord? Dan krijg je eerst een hint en daarna uitleg. Je loopt dus nooit vast. Maar een ★ krijg je alleen als je het in één keer goed hebt.</p>
+ <div class="row">${busy?`<button class="btn" id="go">Verder spelen</button><button class="btn2" id="rs">Opnieuw beginnen</button>`:`<button class="btn" id="go">Start de escape room</button>`}</div>
+ </div><div>${plan()}</div></div>`;
+ document.getElementById('go').onclick=()=>{if(!S.t0||S.escaped){S=fresh();S.t0=Date.now()}S.view='hub';save();render()};
+ const rs=document.getElementById('rs');if(rs)rs.onclick=()=>{rs.outerHTML='<span>Zeker weten? Al je sterren gaan weg. </span><button class="btn2" id="rs2">Ja, opnieuw</button>';document.getElementById('rs2').onclick=()=>{S=fresh();S.t0=Date.now();S.view='hub';save();render()}};
+}
+
+function hub(){
+ const list=ROOMS.map(r=>{const i=r.id,dn=roomDone(i),ok=unlocked(i);const n=r.qs.filter(q=>q.type!=='check'),st=n.filter(q=>S.res[q.id]==='s').length;
+  return `<button class="rbtn ${ok&&!dn?'now':''}" data-r="${i}" ${(!ok||dn)?'disabled':''}><span>${r.name}<small>${r.par}${dn?` · ★ ${st} van ${n.length}`:''}</small></span><span class="d">${dn?(r.digit??'✓'):ok?'→':'<small style="font-size:14px">dicht</small>'}</span></button>`}).join('');
+ const pend=S.check==='pending'?`<button class="rbtn pend" id="pc"><span>Docentcheck nog open<small>Laat je schakelschema zien. Daarna krijg je het cijfer van de schakelkamer.</small></span><span class="d">!</span></button>`:'';
+ app.innerHTML=`<div class="hub"><div>${plan()}</div><div class="rlist"><h2 style="font-size:30px">Kies een ruimte</h2>${pend}${list}
+ <p style="color:var(--dim);font-size:15px">Je moet de ruimtes op volgorde doen. Een verlichte ruimte heb je opgelost.</p></div></div>`;
+ bindPlan();
+ app.querySelectorAll('.rbtn[data-r]').forEach(b=>b.onclick=()=>enter(+b.dataset.r));
+ const pc=document.getElementById('pc');if(pc)pc.onclick=()=>{S.view='check';save();render()};
+}
+
+function enter(i){S.room=i;S.qi=-1;S.view='room';save();render()}
+
+function roomIntro(){
+ const r=ROOMS[S.room-1];
+ app.innerHTML=`<div class="card"><span class="lbl">${r.par}</span><h2 style="margin-top:8px">${r.name}</h2><p style="font-size:18px">${r.story}</p>
+ <p style="color:var(--mut)">${r.qs.filter(q=>q.type!=='check').length} opdrachten${r.qs.some(q=>q.type==='check')?' + 1 docentcheck':''}</p>
+ <div class="row"><button class="btn" id="go">Naar binnen</button><button class="btn2" style="color:var(--pink)" id="bk">Terug naar de plattegrond</button></div></div>`;
+ document.getElementById('go').onclick=()=>{S.qi=0;save();render()};
+ document.getElementById('bk').onclick=()=>{S.view='hub';save();render()};
+}
+
+function dotsHtml(r){
+ return `<div class="dots">${r.qs.map((q,k)=>{if(q.type==='check')return `<i class="${S.check==='done'?'c':''}" title="docentcheck" style="border-radius:3px"></i>`;const v=S.res[q.id];return `<i class="${v==='s'?'s':v==='o'?'o':v==='m'?'m':''}" ${k===S.qi?'style="outline:2px solid #1b1f22"':''}></i>`}).join('')}</div>`;
+}
+
+function question(){
+ const r=ROOMS[S.room-1],q=r.qs[S.qi];
+ if(q.type==='check'){checkScreen(false);return}
+ cur={q,att:1,done:false,sel:null,place:{},sub:0,subAtt:1,subMiss:false};
+ const fig=q.fig?`<div class="fig">${q.fig()}</div>`:'';
+ app.innerHTML=`<div class="card"><div class="qhead"><span class="lbl">${r.name} · ${r.par.split(' ')[0]}</span>${dotsHtml(r)}</div>
+ <div class="q">${q.q}</div>${fig}<div id="ui"></div><div id="fb"></div><div id="nx"></div></div>`;
+ ({mc:uiMC,num:uiNum,sort:uiSort,match:uiMatch,steps:uiSteps})[q.type]();
+}
+
+const fbBox=(cls,title,txt)=>{document.getElementById('fb').innerHTML=`<div class="fb ${cls}" role="status"><b>${title}</b>${txt}</div>`};
+function finish(result,extra){
+ cur.done=true;
+ const q=cur.q;S.res[q.id]=result;save();header();
+ if(result==='s')fbBox('ok','Goed! ★ in één keer.',extra||'');
+ else if(result==='o')fbBox('ok','Goed, in de tweede poging.',q.uitleg||extra||'');
+ else fbBox('x','Helaas. Zo zit het:',q.uitleg||extra||'');
+ const nx=document.getElementById('nx');nx.innerHTML=`<button class="btn next" id="nb">Volgende</button>`;
+ const b=document.getElementById('nb');b.onclick=nextQ;b.focus({preventScroll:true});
+}
+function wrongFirst(specific){
+ cur.att=2;
+ fbBox('h','Nog niet goed.',(specific?specific+' ':'')+'<br><i>Hint:</i> '+cur.q.hint);
+}
+function nextQ(){
+ const r=ROOMS[S.room-1];
+ if(S.qi<r.qs.length-1){S.qi++;save();render();window.scrollTo(0,0);return}
+ if(!S.done.includes(r.id))S.done.push(r.id);
+ save();roomEnd();window.scrollTo(0,0);
+}
+
+/* meerkeuze */
+function uiMC(){
+ const q=cur.q,L='ABCD';
+ document.getElementById('ui').innerHTML=`<div class="opts ${q.grid?'gopts':''}">${q.o.map((o,k)=>`<button class="opt" data-k="${k}"><span class="k">${L[k]}</span><span>${o[0]}</span></button>`).join('')}</div>`;
+ const bs=[...document.querySelectorAll('.opt')];
+ bs.forEach(b=>b.onclick=()=>{
+  if(cur.done)return;const k=+b.dataset.k,o=q.o[k];
+  if(o[1]){b.classList.add('yes');bs.forEach(x=>x.disabled=true);finish(cur.att===1?'s':'o')}
+  else{b.classList.add('no');b.disabled=true;
+   if(cur.att===1)wrongFirst(o[2]);
+   else{const c=q.o.findIndex(x=>x[1]);bs[c].classList.add('yes');bs.forEach(x=>x.disabled=true);finish('m',(o[2]||''))}}
+ });
+}
+
+/* getal */
+function numInput(unit,id='ni'){
+ return `<div class="num"><input id="${id}" inputmode="decimal" autocomplete="off" aria-label="antwoord in ${unit}" placeholder="antwoord"><span class="u">${unit}</span><button class="btn" id="${id}b">Controleer</button></div>`;
+}
+function uiNum(){
+ const q=cur.q;
+ document.getElementById('ui').innerHTML=numInput(q.unit);
+ const inp=document.getElementById('ni'),go=()=>{
+  if(cur.done)return;const x=parse(inp.value);
+  if(isNaN(x)){fbBox('h','Vul een getal in.','Gebruik een komma voor decimalen, bijvoorbeeld 0,25.');return}
+  if(eq(x,q.a,q.tol)){inp.disabled=true;finish(cur.att===1?'s':'o')}
+  else{const m=(q.w||[]).find(v=>eq(x,v[0]));
+   if(cur.att===1){wrongFirst(m&&m[1]);inp.select()}
+   else{inp.disabled=true;finish('m')}}
+ };
+ document.getElementById('nib').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
+}
+
+/* sorteren */
+function uiSort(){
+ const q=cur.q;cur.place={};cur.pick=null;
+ const draw=(bad=[])=>{
+  const chip=(k)=>`<button class="chip ${cur.pick===k?'sel':''} ${bad.includes(k)?'bad':''}" data-c="${k}">${q.items[k][0]}</button>`;
+  const pool=q.items.map((_,k)=>k).filter(k=>cur.place[k]==null);
+  document.getElementById('ui').innerHTML=`<div class="sort"><div class="pool" aria-label="nog te sorteren">${pool.map(chip).join('')||'<span style="color:var(--mut)">Alles is ingedeeld.</span>'}</div>
+  <div class="bins">${q.bins.map((b,bi)=>`<div class="bin" data-b="${bi}" role="button" tabindex="0"><h4>${b}</h4><div class="in">${q.items.map((_,k)=>k).filter(k=>cur.place[k]===bi).map(chip).join('')}</div></div>`).join('')}</div>
+  <div class="row"><button class="btn" id="sc" ${pool.length?'disabled style="opacity:.5"':''}>Controleer</button></div></div>`;
+  document.querySelectorAll('.chip').forEach(c=>c.onclick=e=>{e.stopPropagation();if(cur.done)return;const k=+c.dataset.c;
+   if(cur.pick!=null&&cur.pick!==k&&cur.place[k]!=null){cur.place[cur.pick]=cur.place[k];cur.pick=null;draw(bad);return}
+   cur.pick=cur.pick===k?null:k;draw(bad.filter(x=>x!==k))});
+  document.querySelectorAll('.bin').forEach(b=>{const put=()=>{if(cur.done||cur.pick==null)return;cur.place[cur.pick]=+b.dataset.b;cur.pick=null;draw(bad)};b.onclick=put;b.onkeydown=e=>{if(e.key==='Enter')put()}});
+  const sc=document.getElementById('sc');sc.onclick=()=>{
+   if(cur.done||q.items.some((_,k)=>cur.place[k]==null))return;
+   const wr=q.items.map((it,k)=>cur.place[k]!==it[1]?k:-1).filter(k=>k>=0);
+   if(!wr.length){finish(cur.att===1?'s':'o');lock()}
+   else if(cur.att===1){wrongFirst(`${wr.length} ${wr.length===1?'stof staat':'stoffen staan'} in het verkeerde vak (rood). Verplaats ze.`);draw(wr)}
+   else{q.items.forEach((it,k)=>cur.place[k]=it[1]);draw();lock();finish('m')}
+  };
+ };
+ const lock=()=>document.querySelectorAll('#ui button').forEach(b=>b.disabled=true);
+ draw();
+}
+
+/* koppelen */
+function uiMatch(){
+ const q=cur.q;
+ document.getElementById('ui').innerHTML=`<div class="match">${q.m.map((m,k)=>`<div class="mrow" id="mr${k}"><div>${sym[m[0]]}</div><select id="ms${k}" aria-label="naam van symbool ${k+1}"><option value="">kies…</option>${q.names.map(n=>`<option>${n}</option>`).join('')}</select></div>`).join('')}</div>
+ <div class="row" style="margin-top:12px"><button class="btn" id="mc">Controleer</button></div>`;
+ document.getElementById('mc').onclick=()=>{
+  if(cur.done)return;
+  const v=q.m.map((_,k)=>document.getElementById('ms'+k).value);
+  if(v.some(x=>!x)){fbBox('h','Nog niet alles ingevuld.','Kies bij elk symbool een naam.');return}
+  const wr=q.m.map((m,k)=>v[k]!==m[1]?k:-1).filter(k=>k>=0);
+  q.m.forEach((_,k)=>{const r=document.getElementById('mr'+k);r.classList.toggle('bad',wr.includes(k));r.classList.toggle('good',!wr.includes(k))});
+  const lock=()=>{document.querySelectorAll('#ui select,#ui button').forEach(e=>e.disabled=true)};
+  if(!wr.length){lock();finish(cur.att===1?'s':'o')}
+  else if(cur.att===1)wrongFirst(`${wr.length} ${wr.length===1?'naam klopt':'namen kloppen'} nog niet (rood omrand).`);
+  else{q.m.forEach((m,k)=>{document.getElementById('ms'+k).value=m[1];const r=document.getElementById('mr'+k);r.classList.remove('bad');r.classList.add('good')});lock();finish('m')}
+ };
+}
+
+/* stap voor stap */
+function uiSteps(){
+ const q=cur.q;cur.sub=0;cur.subAtt=1;cur.allFirst=true;
+ const draw=()=>{
+  let h='<div class="steps">';
+  q.s.forEach((s,k)=>{
+   if(k>cur.sub)return;
+   const sec=s.sec?`<span class="sec">${s.sec}</span>`:'<span></span>';
+   if(k===2&&q.ask&&k<=cur.sub)h+=`<div class="stp"><span class="sec">gevraagd</span><span style="font-weight:600">${q.ask}</span></div>`;
+   if(k<cur.sub)h+=`<div class="stp">${sec}<span class="done">${s.uitleg}</span></div>`;
+   else if(s.type==='mc')h+=`<div class="stp">${sec}<div><div style="margin-bottom:6px">${s.l}</div><div class="opts">${s.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="k">${'ABC'[j]}</span><span>${o[0]}</span></button>`).join('')}</div></div></div>`;
+   else h+=`<div class="stp">${sec}<div><div style="margin-bottom:6px">${s.l}</div>${numInput(s.unit,'si')}</div></div>`;
+  });
+  document.getElementById('ui').innerHTML=h+'</div>';
+  const s=q.s[cur.sub];
+  const ok=()=>{document.getElementById('fb').innerHTML='';if(cur.subAtt>1)cur.allFirst=false;cur.sub++;cur.subAtt=1;
+   if(cur.sub>=q.s.length){cur.sub=q.s.length;draw();finish(cur.allFirst?'s':cur.anyMiss?'m':'o',cur.allFirst?'Alle stappen in één keer goed.':'')}else{draw();const f=document.getElementById('si');if(f)f.focus({preventScroll:true})}};
+  const bad=(spec)=>{if(cur.subAtt===1){cur.subAtt=2;fbBox('h','Deze stap klopt nog niet.',(spec?spec+' ':'')+'<br><i>Hint:</i> '+s.hint)}
+   else{cur.anyMiss=true;fbBox('x','Kijk hoe het moet:',s.uitleg);cur.subAtt=3;document.getElementById('nx').innerHTML=`<button class="btn next" id="sn">Verder met de volgende stap</button>`;document.getElementById('sn').onclick=()=>{document.getElementById('nx').innerHTML='';ok()};document.querySelectorAll('#ui input,#ui button').forEach(e=>e.disabled=true)}};
+  if(cur.sub>=q.s.length)return;
+  if(s.type==='mc'){document.querySelectorAll('#ui .opt').forEach(b=>b.onclick=()=>{const o=s.o[+b.dataset.j];if(o[1])ok();else{b.classList.add('no');b.disabled=true;bad()}})}
+  else{const inp=document.getElementById('si'),go=()=>{const x=parse(inp.value);if(isNaN(x)){fbBox('h','Vul een getal in.','Gebruik een komma voor decimalen.');return}if(eq(x,s.a,s.tol))ok();else{const m=(s.w||[]).find(v=>eq(x,v[0]));bad(m&&m[1]);inp.select()}};
+   document.getElementById('sib').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}}
+ };
+ cur.anyMiss=false;draw();
+}
+
+/* docentcheck */
+function checkScreen(fromHub){
+ const r=ROOMS[2];
+ const items=['De batterij heeft een lange dunne streep (pluspool) en een korte dikke streep (minpool).','Ik heb alleen rechte lijnen en rechte hoeken gebruikt.','De lijn is bij elk symbool onderbroken: er loopt geen lijn dóór een symbool.','Bij elke vertakking staat een stip.','De schakelaar zit in de hoofdleiding, vóór de vertakking.','Ik heb met mijn vinger gecontroleerd: van + via de onderdelen terug naar −. De kring is gesloten.'];
+ if(S.check==='done'){
+  app.innerHTML=`<div class="card"><span class="lbl">Docentcheck</span><h2 style="margin-top:8px">Goedgekeurd!</h2><p>Zo kan het schema eruitzien. Bij jou mag de schakelaar open of dicht getekend zijn, en mogen de onderdelen op een andere plek staan.</p><div class="fig">${FIG_MODEL}</div>
+  <button class="btn" id="nb">${fromHub?'Terug naar de plattegrond':'Volgende'}</button></div>`;
+  document.getElementById('nb').onclick=()=>{if(fromHub){S.view='hub';save();render()}else nextQ()};return;
+ }
+ app.innerHTML=`<div class="card"><div class="qhead"><span class="lbl">Docentcheck · ${r.name}</span>${fromHub?'':dotsHtml(r)}</div>
+ <div class="q">Pak een vel papier. <b>Teken het schakelschema</b> van deze schakeling: een batterij, één schakelaar en twee lampjes die parallel geschakeld zijn. Met de schakelaar gaan <b>beide</b> lampjes tegelijk aan en uit.</div>
+ <p style="font-weight:600">Controleer eerst zelf je tekening:</p>
+ <div class="chk">${items.map((t,k)=>`<label><input type="checkbox" id="c${k}">${t}</label>`).join('')}</div>
+ <div id="cd" style="margin-top:12px;opacity:.45"><p style="font-weight:600;margin-bottom:6px">Laat je tekening aan je docent zien. Je docent typt de code in.</p>
+ <div class="num"><input id="tc" type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="docentcode" placeholder="code" disabled><button class="btn" id="tcb" disabled>Bevestig</button></div></div>
+ <div id="fb"></div>
+ <div class="row" style="margin-top:16px">${fromHub?`<button class="btn2" style="color:var(--pink)" id="bk">Terug naar de plattegrond</button>`:`<button class="btn2" style="color:var(--pink)" id="later">Docent heeft het druk? Ga alvast verder</button>`}</div>
+ <p style="color:var(--mut);font-size:15px">Ga je alvast verder? Dan krijg je het cijfer van deze ruimte pas na de docentcheck. Je vindt de check terug op de plattegrond.</p></div>`;
+ const boxes=items.map((_,k)=>document.getElementById('c'+k)),cd=document.getElementById('cd'),tc=document.getElementById('tc'),tb=document.getElementById('tcb');
+ const upd=()=>{const all=boxes.every(b=>b.checked);cd.style.opacity=all?1:.45;tc.disabled=tb.disabled=!all};
+ boxes.forEach(b=>b.onchange=upd);
+ const go=()=>{const v=tc.value.trim();
+  if(v.split('').reverse().map(c=>c.charCodeAt(0)).join()===TK.join()){S.check='done';save();header();checkScreen(fromHub)}
+  else{tc.value='';fbBox('x','Deze code klopt niet.','Vraag je docent om de code opnieuw in te typen.')}};
+ tb.onclick=go;tc.onkeydown=e=>{if(e.key==='Enter')go()};
+ const later=document.getElementById('later');if(later)later.onclick=()=>{S.check='pending';save();nextQ()};
+ const bk=document.getElementById('bk');if(bk)bk.onclick=()=>{S.view='hub';save();render()};
+}
+
+function roomEnd(){
+ const r=ROOMS[S.room-1];header();
+ if(r.id===5){S.view='code';save();render();return}
+ const n=r.qs.filter(q=>q.type!=='check'),st=n.filter(q=>S.res[q.id]==='s').length;
+ const wait=r.id===3&&S.check!=='done';
+ const last=r.id===4;
+ app.innerHTML=`<div class="card" style="text-align:center"><span class="lbl">${r.par}</span>
+ <h2 style="margin-top:10px">${r.name}: opgelost!</h2>
+ ${wait?`<p style="font-size:18px">Je cijfer ligt klaar, maar je krijgt het pas na de <b>docentcheck</b>. Die vind je op de plattegrond.</p>`:`<p>Je vindt een briefje met een cijfer:</p><div class="big" style="font-size:96px;color:#1b1f22">${r.digit}</div>`}
+ <p style="font-size:20px;font-weight:600">★ ${st} van ${n.length} in één keer goed</p>
+ ${last&&S.check!=='done'?`<p>Alle ruimtes zijn klaar, maar de buitendeur gaat pas open na de docentcheck.</p>`:''}
+ <button class="btn" id="hb">Terug naar de plattegrond</button></div>`;
+ document.getElementById('hb').onclick=()=>{S.view='hub';save();render()};
+}
+
+function codeScreen(){
+ app.innerHTML=`<div class="card" style="text-align:center"><span class="lbl">De buitendeur</span><h2 style="margin-top:10px">Voer de code in</h2>
+ <p>De cijfers die je hebt gevonden, staan bovenaan in volgorde van de ruimtes.</p>
+ <div class="num" style="justify-content:center"><input id="dc" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="code van de buitendeur" placeholder="_ _ _ _" style="text-align:center;letter-spacing:8px;width:200px"><button class="btn" id="db">Open de deur</button></div><div id="fb"></div></div>`;
+ const dc=document.getElementById('dc'),go=()=>{if(dc.value.trim()===DOORCODE){S.escaped=true;S.tEnd=Date.now();S.view='end';save();render()}else{fbBox('x','De deur blijft dicht.','Kijk nog eens naar de cijfers bovenaan het scherm: ruimte 1, 2, 3 en 4.')}};
+ document.getElementById('db').onclick=go;dc.onkeydown=e=>{if(e.key==='Enter')go()};dc.focus({preventScroll:true});
+}
+
+const LD={
+'4.1.1':['Je kunt uitleggen hoe je een gesloten stroomkring maakt.','§4.1 opdr. 1, 2, 7a, 9b, 11'],
+'4.1.2':['Je kunt het verschil tussen geleiders en isolatoren beschrijven.','§4.1 opdr. 3b, 8ab, 9a, 10a'],
+'4.1.3':['Je kunt een aantal geleiders en isolatoren noemen.','§4.1 opdr. 4, 6ab, 10b'],
+'4.1.4':['Je kunt uitleggen op welke manier je de stroomsterkte meet.','§4.1 opdr. 12, 13 · Rekenen opdr. 1'],
+'4.1.5':['Je kunt beschrijven wat een elektrische stroom is.','§4.1 opdr. 3a'],
+'4.2.1':['Je kunt beschrijven hoe je spanning meet.','§4.2 opdr. 1d, 2b, 7'],
+'4.2.3':['Je kunt een aantal spanningsbronnen noemen.','§4.2 opdr. 1c, 2a, 6ab'],
+'4.2.4':['Je kunt de spanning bepalen als je batterijen in serie of parallel schakelt.','§4.2 opdr. 2c, 5, 8c, 9cd'],
+'4.2.5':['Je kunt uitleggen wat er gebeurt als je een apparaat niet op de juiste spanning aansluit.','§4.2 opdr. 1ab, 4, 8a'],
+'4.3.1':['Je kunt symbolen in schakelschema\'s herkennen en tekenen.','§4.3 opdr. 4abc'],
+'4.3.2':['Je kunt het verschil uitleggen tussen een serie- en een parallelschakeling.','§4.3 opdr. 1, 3ab, 6ab, 10'],
+'4.3.3':['Je kunt het schakelschema van een serie- en parallelschakeling tekenen.','§4.3 opdr. 3c, 5, 11, 12'],
+'4.3.4':['Je kunt uitleggen waarom apparaten bijna altijd parallel geschakeld zijn.','§4.3 opdr. 2a, 7ab'],
+'4.3.5':['Je kunt de grootte van de stroomsterkte beredeneren in een schakeling.','§4.3 opdr. 2b, 8abc, 9abcd'],
+'4.4.1':['Je kunt uitleggen wat het vermogen van een apparaat is.','§4.4 opdr. 1abc, 2, 3 · Rekenen opdr. 2'],
+'4.4.2':['Je kunt het vermogen van een apparaat berekenen.','§4.4 opdr. 4, 5, 7, 8b, 10, 12, 13 · Rekenen opdr. 3 t/m 6'],
+'4.4.3':['Je kunt uitleggen waarom een apparaat met een groter vermogen meer energie verbruikt.','§4.4 opdr. 1d, 6, 9, 11']
+};
+const LDQ={'1a':['4.1.2','4.1.3'],'1b':['4.1.5'],'1c':['4.1.4'],'1d':['4.1.4'],'1e':['4.1.4'],'1f':['4.1.4'],
+'2a':['4.2.3'],'2b':['4.2.1'],'2c':['4.2.1'],'2d':['4.2.1'],'2e':['4.2.4','4.2.5'],'2f':['4.2.4'],
+'3a':['4.3.1'],'3b':['4.3.2'],'3c':['4.3.4'],'3d':['4.3.5'],'3e':['4.3.5'],'3f':['4.3.5'],
+'4a':['4.4.1'],'4b':['4.4.1'],'4c':['4.4.2'],'4d':['4.4.2'],'4e':['4.4.3'],'5a':['4.4.2'],'5b':['4.3.3'],'5c':['4.1.1']};
+function ldStatus(code){
+ const rs=Object.keys(LDQ).filter(id=>LDQ[id].includes(code)).map(id=>S.res[id]||'m');
+ if(code==='4.3.3')rs.push(S.check==='done'?'s':'m');
+ return rs.includes('m')?'x':rs.every(v=>v==='s')?'ok':'h';
+}
+function endScreen(){
+ const qs=allQs(),tot=qs.length,st=stars(),pct=Math.round(st/tot*100);
+ const sec=Math.round((S.tEnd-S.t0)/1000);
+ const codes=Object.keys(LD),stat=Object.fromEntries(codes.map(c=>[c,ldStatus(c)]));
+ const nOk=codes.filter(c=>stat[c]==='ok').length;
+ const msg=pct>=80?'Sterk gedaan: je bent bijna klaar voor de toets.':pct>=55?'Je bent er bijna. Oefen de leerdoelen in oranje en rood voor de toets.':'Je bent ontsnapt, maar veel lukte nog niet in één keer. Oefen de leerdoelen in oranje en rood goed.';
+ const pill={ok:['Beheers je','#1e7a45','#e2f4e9'],h:['Bijna: oefen nog even','#a65a00','#fff1dc'],x:['Nog niet: oefen dit','#b3161d','#fde5e4']};
+ const block=par=>{const cs=codes.filter(c=>c.startsWith(par));
+  return `<div class="ldb"><h4>§${par} ${ROOMS[+par.slice(2)-1].par.replace(/^§[\d.]+ /,'')}</h4>${cs.map(c=>{const [t,o]=LD[c],p=pill[stat[c]];
+   return `<div class="ldr" style="border-left-color:${p[1]}"><div class="ldt"><b>${c}</b> ${t}</div><span class="pl" style="color:${p[1]};background:${p[2]}">${p[0]}</span></div>`}).join('')}</div>`};
+ const todo=codes.filter(c=>stat[c]!=='ok').sort((a,b)=>(stat[a]==='x'?0:1)-(stat[b]==='x'?0:1));
+ app.innerHTML=`<div class="card endc">
+ <div class="row" style="justify-content:space-between;align-items:flex-end;gap:16px">
+  <div><span class="lbl">Ontsnapt! De stroom is terug.</span><h2 style="margin-top:8px;font-size:34px">Jouw overzicht van de leerdoelen</h2></div>
+  <label class="nm">Naam en klas<input id="nm" autocomplete="off" placeholder="bijv. Sara, 2M1" value=""></label>
+ </div>
+ <div class="shot"><b>Maak nu een screenshot van dit scherm</b> en lever het in zoals je docent heeft gezegd. Vul eerst je naam en klas in. Past niet alles op je scherm? Scroll dan en maak een tweede screenshot.<br>
+ <span>iPad met thuisknop: druk tegelijk op de bovenste knop en de thuisknop. iPad zonder thuisknop: druk tegelijk op de bovenste knop en de volumeknop omhoog.</span></div>
+ <div class="sum"><div><div class="big">${st}/${tot}</div>★ in één keer goed</div><div><div class="big" style="color:#1b1f22">${nOk}/${codes.length}</div>leerdoelen beheerst</div><div><div class="big" style="color:#1b1f22">${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</div>minuten</div><p style="font-weight:600;margin:0;flex:1 1 220px">${msg}</p></div>
+ <h3 class="sh">${todo.length?'Deze leerdoelen moet je nog oefenen':'Je beheerst alle leerdoelen. Knap!'}</h3>
+ ${todo.map(c=>{const p=pill[stat[c]];return `<div class="ldr" style="border-left-color:${p[1]}"><div class="ldt"><b>${c}</b> ${LD[c][0]}</div><span class="pl" style="color:${p[1]};background:${p[2]}">${p[0]}</span><div class="opd">Oefen: ${LD[c][1]}</div></div>`}).join('')}
+ <h3 class="sh">Alle leerdoelen</h3>
+ <div class="ldg">${['4.1','4.2','4.3','4.4'].map(block).join('')}</div>
+ <p class="leg">Groen: alles in één keer goed. Oranje: goed in de tweede poging. Rood: minstens één opdracht niet gelukt. 4.2.2 wordt in deze escape room niet getoetst. 4.3.3 is gecontroleerd door je docent.</p>
+ <div class="row" style="margin-top:6px"><button class="btn2" style="color:var(--pink)" id="ag">Nog een keer spelen</button></div></div>`;
+ const nm=document.getElementById('nm');nm.value=S.name||'';nm.oninput=()=>{S.name=nm.value;save()};
+ const ag=document.getElementById('ag');let armed=false;
+ ag.onclick=()=>{if(!armed){armed=true;ag.textContent='Screenshot gemaakt? Tik nog een keer om opnieuw te beginnen';setTimeout(()=>{armed=false;ag.textContent='Nog een keer spelen'},5000);return}S=fresh();save();render();window.scrollTo(0,0)};
+}
+
+function render(){
+ header();tick();
+ if(S.view==='intro'||!S.t0)return intro();
+ if(S.view==='hub')return hub();
+ if(S.view==='check')return checkScreen(true);
+ if(S.view==='code')return codeScreen();
+ if(S.view==='end')return endScreen();
+ if(S.view==='room'){if(S.qi<0)return roomIntro();return question()}
+}
+{const np=document.getElementById('np');let arm=false;
+ np.onclick=()=>{if(!arm){arm=true;np.textContent='Alles wissen? Tik nog een keer';np.style.color='#ff8a8a';setTimeout(()=>{arm=false;np.textContent='Nieuwe speler';np.style.color=''},4000);return}
+  S=fresh();save();arm=false;np.textContent='Nieuwe speler';np.style.color='';render();window.scrollTo(0,0)};}
+render();
+}
+</script>
+</body>
+</html>
